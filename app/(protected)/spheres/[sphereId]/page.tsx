@@ -1,7 +1,7 @@
 "use client";
 
-import { FilePlusIcon, FolderPlusIcon, Orbit, Plus, Settings } from "lucide-react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { FilePlusIcon, FolderPlusIcon, OrbitIcon, PlusIcon, SettingsIcon, StarIcon } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
 import useGetNodeTree from "./_hooks/useGetNodeTree";
 import SphereNodeTree from "./_components/SphereNodeTree";
 import ConstructNodeTree from "./_utils/ConstructNodeTree";
@@ -21,30 +21,41 @@ import { TreeNode } from "./_types/TreeNode";
 import SelectedFileInfo from "./_components/SelectedFileInfo";
 import DeleteNodeDialog from "./_components/DeleteNodeDialog";
 import { cn } from "@/lib/utils";
+import useGetSphereData from "./_hooks/useGetSphereData";
+import useAddFavoriteSphere from "@/hooks/calls/useAddFavoriteSphere";
+import useRemoveFavoriteSphere from "@/hooks/calls/useRemoveFavoriteSphere";
 
-interface SpherePageProps {
-    searchParams: Promise<{
-        name?: string;
-    }>;
-}
 
-export default function SpherePage({searchParams}: SpherePageProps) {
+export default function SpherePage() {
     const { sphereId } = useParams<{ sphereId: string }>();
-    const sphereName = useSearchParams().get("name");
+
+    const { data : sphereData } = useGetSphereData(Number(sphereId));
+    const {mutate: addFavorite} = useAddFavoriteSphere(Number(sphereId));
+    const {mutate: removeFavorite} = useRemoveFavoriteSphere(Number(sphereId));
+
+    const [isFavorite, setIsFavorite] = useState(false);
+    const [sphereName, setSphereName] = useState<string>("");
 
     const router = useRouter();
 
     useEffect(() => {
-        if (!sphereName) {
-            router.push("/spheres");
+        if (sphereData && sphereData.sphereInfo) {
+            const sphereInfo = sphereData.sphereInfo; 
+            setIsFavorite(sphereInfo.isUserFavorite ?? false);
+            setSphereName(sphereInfo.name ?? "");
         }
-    }, [sphereName, router]);
+    }, [sphereData, router]);
 
-    if (!sphereName) {
-        return null;
-    }
+    useEffect(() =>{
+        if(isFavorite){
+            addFavorite();
+        }else
+        {
+            removeFavorite();
+        }
+    },[isFavorite]);
 
-    const { data, isLoading, isError, error } = useGetNodeTree(Number(sphereId));
+    const { data: nodeTreeData, isLoading, isError, error } = useGetNodeTree(Number(sphereId));
 
     const [showAddFileDialog, setShowAddFileDialog] = useState(false);
     const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
@@ -83,7 +94,7 @@ export default function SpherePage({searchParams}: SpherePageProps) {
         return <div>Failed to load nodes.</div>;
     }
 
-    const sphereNodes = ConstructNodeTree(data?.nodes ?? []);
+    const sphereNodes = ConstructNodeTree(nodeTreeData?.nodes ?? []);
 
     return (
         <main className="flex h-screen w-full items-center overflow-hidden">
@@ -92,7 +103,7 @@ export default function SpherePage({searchParams}: SpherePageProps) {
             )}>
                 <div className="flex justify-between px-5 py-3">
                     <h1 className="flex items-center gap-2 text-2xl font-bold">
-                        <Orbit className="text-primary2" />
+                        <OrbitIcon className="text-primary2" />
                         {sphereName}
                     </h1>
 
@@ -101,7 +112,7 @@ export default function SpherePage({searchParams}: SpherePageProps) {
                             <DropdownMenuTrigger
                                 render={
                                     <Button>
-                                        <Plus />
+                                        <PlusIcon />
                                     </Button>
                                 }
                             />
@@ -128,8 +139,12 @@ export default function SpherePage({searchParams}: SpherePageProps) {
                             </DropdownMenuContent>
                         </DropdownMenu>
 
+                        <Button variant={"outline"} onClick={() => setIsFavorite(!isFavorite)}>
+                                <StarIcon className={cn(!isFavorite && "text-gray-500",isFavorite && "text-primary fill-primary")}  />
+                        </Button>
+
                         <Button variant={"outline"} disabled>
-                            <Settings />
+                            <SettingsIcon />
                         </Button>
                     </div>
                 </div>

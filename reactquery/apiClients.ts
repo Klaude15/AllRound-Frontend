@@ -1,6 +1,7 @@
 import {
     AuthenthicationResourceApi,
     Configuration,
+    FavoriteResourceApi,
     NodeResourceApi,
     SphereResourceApi,
 } from "@/api";
@@ -14,3 +15,4 @@ const configuration = new Configuration({
 export const authApi = new AuthenthicationResourceApi(configuration);
 export const sphereApi = new SphereResourceApi(configuration);
 export const nodeApi = new NodeResourceApi(configuration);
+export const favoriteSphereApi = new FavoriteResourceApi(configuration);
