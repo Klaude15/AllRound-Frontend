@@ -79,6 +79,11 @@ export function MenuSidebar() {
         router.push("/spheres");
     };
 
+    const onMyFavoriteSpheres = () => {
+        const params = new URLSearchParams({ favorites: "true" });
+        router.push(`/spheres?${params.toString()}`)
+    }
+
     return (
         <Sidebar>
             <SidebarHeader className="flex flex-row items-center">
@@ -134,6 +139,7 @@ export function MenuSidebar() {
                                 label="Favorites"
                                 className="group-hover/menuButton:max-w-21"
                                 icon={StarIcon}
+                                onClick={onMyFavoriteSpheres}
                             />
                             <MenuButton
                                 label="Saved"
