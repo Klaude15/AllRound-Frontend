@@ -6,9 +6,10 @@ import { drawThreeGeo } from "@/three/threeGeoJSON";
 interface GlobeSceneProps {
     animating: boolean;
     withGlobe?: boolean;
+    withStarfield?: boolean;
 }
 
-export default function GlobeScene({ animating, withGlobe = true }: GlobeSceneProps) {
+export default function GlobeScene({ animating, withGlobe = true, withStarfield = true }: GlobeSceneProps) {
     const animateRef = useRef(animating);
     const containerRef = useRef<HTMLDivElement>(null);
     const clock = useRef<THREE.Timer>(new THREE.Timer());
@@ -48,12 +49,16 @@ export default function GlobeScene({ animating, withGlobe = true }: GlobeScenePr
 
             container.appendChild(renderer.domElement);
 
-            // Stars
-            const stars = getStarfield({
-                numStars: 1000,
-            });
+            const starfieldGroup = new THREE.Group();
+            scene.add(starfieldGroup);
 
-            scene.add(stars);
+            if(withStarfield){
+                const stars = getStarfield({
+                    numStars: 1000,
+                });
+
+                starfieldGroup.add(stars);
+            }
 
             const globeGroup = new THREE.Group();
             scene.add(globeGroup);
@@ -119,8 +124,8 @@ export default function GlobeScene({ animating, withGlobe = true }: GlobeScenePr
                     globeGroup.rotation.x += delta * 0.06;
                     globeGroup.rotation.y += delta * 0.03;
 
-                    stars.rotation.y += delta * 0.012;
-                    stars.rotation.x += delta * 0.006;
+                    starfieldGroup.rotation.y += delta * 0.012;
+                    starfieldGroup.rotation.x += delta * 0.006;
                     renderer.render(scene, camera);
                 }
             };
@@ -187,5 +192,8 @@ export default function GlobeScene({ animating, withGlobe = true }: GlobeScenePr
         };
     }, [clock, withGlobe]);
 
-    return <div ref={containerRef} className="absolute inset-0 z-[-1] overflow-hidden" />;
+    return<div
+        ref={containerRef}
+        className="absolute inset-0 overflow-hidden"
+    />;
 }
