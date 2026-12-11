@@ -14,6 +14,8 @@ import {
     ChevronDown,
     ChevronUp,
     EyeDashed,
+    Globe2Icon,
+    GlobeIcon,
     HomeIcon,
     LockKeyhole,
     LogOut,
@@ -28,6 +30,8 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import useLogout from "@/app/(public)/auth/_hooks/useLogout";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import GlobeScene from "@/app/(public)/auth/_components/GlobeScene";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 type MenuButtonProps = {
     label: string;
@@ -82,6 +86,10 @@ export function MenuSidebar() {
     const onMyFavoriteSpheres = () => {
         const params = new URLSearchParams({ favorites: "true" });
         router.push(`/spheres?${params.toString()}`)
+    }
+
+    const onMapView = () => {
+        router.push("/map");
     }
 
     return (
@@ -194,6 +202,20 @@ export function MenuSidebar() {
                             />
                         </CollapsibleContent>
                     </Collapsible>
+                </SidebarGroup>
+                <SidebarGroup className="h-full justify-center items-center">
+                    <Tooltip>
+                        <TooltipTrigger delay={0} render={
+                            <div className="cursor-pointer relative w-30 h-30 overflow-hidden rounded-full hover:scale-120 transition-all duration-300 border-2"
+                                onClick={onMapView}
+                            >
+                                <GlobeScene animating={true} withGlobe={true} withStarfield={false} />
+                            </div>
+                        } />
+                        <TooltipContent className="bg-accent text-white">
+                            <p>To Mapview</p>
+                        </TooltipContent>
+                    </Tooltip>
                 </SidebarGroup>
             </SidebarContent>
             <SidebarFooter>
