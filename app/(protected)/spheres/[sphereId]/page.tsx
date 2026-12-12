@@ -48,7 +48,7 @@ export default function SpherePage() {
 
     const sphereInfo = sphereData?.sphereInfo;
 
-    const isFavorite = sphereInfo?.isUserFavorite ?? false;
+    const isFavorite = sphereData?.sphereInfo?.isUserFavorite ?? false;
     const sphereName = sphereInfo?.name ?? "";
 
     const handleFavoriteToggle = () => {

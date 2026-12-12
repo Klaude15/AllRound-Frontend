@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AdvancedMarker, APIProvider, Map, Pin } from "@vis.gl/react-google-maps";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { request } from "http";
+import { toast } from "sonner";
 
 type MapPoint = {
     lat: number;
@@ -23,14 +26,20 @@ const DEFAULT_POINT: MapPoint = {
 export default function WorldMap({ point }: WorldMap3DProps) {
     const [center, setCenter] = useState<MapPoint>(point ?? DEFAULT_POINT);
 
-    const [askingLocation, setAskingLocation] = useState(true);
+    const [askingLocation, setAskingLocation] = useState(false);
+    const [locationStatus, setLocationStatus] = useState<
+        "idle" | "loading" | "error"
+    >("idle");
 
-    const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "error">("idle");
+    const [rememberChoice, setRememberChoice] = useState(false);
 
-    const requestLocation = () => {
+    const requestLocation = useCallback(() => {
         if (!navigator.geolocation) {
-            setLocationStatus("error");
-            return;
+          toast.error("Cannot access location, using default point",{
+            position:"top-center"
+          })
+          
+          return;
         }
 
         setLocationStatus("loading");
@@ -44,9 +53,13 @@ export default function WorldMap({ point }: WorldMap3DProps) {
                 });
 
                 setLocationStatus("idle");
+                setAskingLocation(false);
             },
             () => {
                 setLocationStatus("error");
+                toast.error("Cannot access location, using default point",{
+                  position:"top-center"
+                })
             },
             {
                 enableHighAccuracy: false,
@@ -54,6 +67,35 @@ export default function WorldMap({ point }: WorldMap3DProps) {
                 maximumAge: 60000,
             }
         );
+    }, []);
+
+    useEffect(() => {
+        if (point) return;
+
+        const preference = localStorage.getItem("autoGetLocation");
+
+        if (preference === null) {
+            setAskingLocation(true);
+        } else if (preference === "true") {
+            requestLocation();
+        }
+    }, [point, requestLocation]);
+
+    const handleApproveLocationRequest = () => {
+        if (rememberChoice) {
+            localStorage.setItem("autoGetLocation", "true");
+        }
+
+        requestLocation();
+        setAskingLocation(false);
+    };
+
+    const handleDenyLocationRequest = () => {
+        if (rememberChoice) {
+            localStorage.setItem("autoGetLocation", "false");
+        }
+
+        setAskingLocation(false);
     };
 
     return (
@@ -89,30 +131,26 @@ export default function WorldMap({ point }: WorldMap3DProps) {
 
                         <div className="flex flex-row justify-between">
                             <Button
-                                onClick={requestLocation}
-                                disabled={locationStatus === "loading"}
+                                onClick={handleApproveLocationRequest}
                                 className="mt-3 rounded-md bg-primary px-4 py-2"
                             >
-                                {locationStatus === "loading"
-                                    ? "Getting location..."
-                                    : "Use my location"}
+                              Use my location
                             </Button>
 
                             <Button
-                                onClick={() => setAskingLocation(false)}
+                                onClick={handleDenyLocationRequest}
                                 variant={"destructive"}
                                 disabled={locationStatus === "loading"}
                                 className="mt-3 rounded-md bg-primary px-4 py-2"
                             >
-                                Cancel
+                                Do not use my location
                             </Button>
                         </div>
-
-                        {locationStatus === "error" && (
-                            <p className="mt-2 text-sm text-destructive">
-                                Could not access your location. Using the default location instead.
-                            </p>
-                        )}
+                        <div className="flex flex-row items-center gap-2 mt-2">
+                        <Checkbox checked={rememberChoice}
+                            onCheckedChange={(checked) => setRememberChoice(checked)}/>
+                        <p className="text-sm">Remember my decision for the future</p> 
+                          </div>
                     </div>
                 )}
             </div>
