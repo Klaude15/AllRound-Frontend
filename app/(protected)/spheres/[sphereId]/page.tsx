@@ -36,15 +36,13 @@ export default function SpherePage() {
     const { sphereId } = useParams<{ sphereId: string }>();
 
     const { data: sphereData } = useGetSphereData(Number(sphereId));
-    const {
-        mutate: addFavorite,
-        isPending: isAddingFavorite,
-    } = useAddFavoriteSphere(Number(sphereId));
+    const { mutate: addFavorite, isPending: isAddingFavorite } = useAddFavoriteSphere(
+        Number(sphereId)
+    );
 
-    const {
-        mutate: removeFavorite,
-        isPending: isRemovingFavorite,
-    } = useRemoveFavoriteSphere(Number(sphereId));
+    const { mutate: removeFavorite, isPending: isRemovingFavorite } = useRemoveFavoriteSphere(
+        Number(sphereId)
+    );
 
     const isFavoritePending = isAddingFavorite || isRemovingFavorite;
 
@@ -148,7 +146,11 @@ export default function SpherePage() {
                             </DropdownMenuContent>
                         </DropdownMenu>
 
-                        <Button variant="outline" onClick={handleFavoriteToggle} disabled={isFavoritePending}>
+                        <Button
+                            variant="outline"
+                            onClick={handleFavoriteToggle}
+                            disabled={isFavoritePending}
+                        >
                             <StarIcon
                                 className={cn(
                                     !isFavorite && "text-gray-500",

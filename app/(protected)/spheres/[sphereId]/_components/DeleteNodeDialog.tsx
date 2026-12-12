@@ -65,9 +65,7 @@ export default function DeleteNodeDialog({
                         onClick={handleDelete}
                         disabled={status != "idle"}
                     >
-                        {status == "idle" && (
-                            <>Delete {isFolder === true ? "folder" : "file"}</>
-                        )}
+                        {status == "idle" && <>Delete {isFolder === true ? "folder" : "file"}</>}
                         {status != "idle" && <>Deleting ...</>}
                     </Button>
                     <DialogClose render={<Button variant="outline">Cancel</Button>} />
