@@ -81,7 +81,7 @@ export default function WorldMap({
           streetViewControl={false}
           mapTypeControl={false}
           rotateControl={false}
-          fullscreenControl={false}
+          fullscreenControl={true}
           className="w-full h-full"
         >
           <AdvancedMarker position={center}>

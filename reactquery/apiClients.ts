@@ -4,6 +4,7 @@ import {
     FavoriteResourceApi,
     NodeResourceApi,
     SphereResourceApi,
+    UserResourceApi,
 } from "@/api";
 import { getWideAccessToken } from "./tokenStore";
 
@@ -16,3 +17,4 @@ export const authApi = new AuthenthicationResourceApi(configuration);
 export const sphereApi = new SphereResourceApi(configuration);
 export const nodeApi = new NodeResourceApi(configuration);
 export const favoriteSphereApi = new FavoriteResourceApi(configuration);
+export const userApi = new UserResourceApi(configuration);
