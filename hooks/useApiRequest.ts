@@ -17,9 +17,8 @@ export default function useApiRequest() {
                 if (status === 401) {
                     if (retryForToken) {
                         const hasAccess = await refresh();
-                        
-                        if(hasAccess)
-                            return await apiRequest(request, false);
+
+                        if (hasAccess) return await apiRequest(request, false);
                     }
 
                     throw new ApiError(
@@ -29,8 +28,7 @@ export default function useApiRequest() {
                     );
                 }
 
-                const errorResponse =
-                    await error.response.json() as ErrorResponse;
+                const errorResponse = (await error.response.json()) as ErrorResponse;
 
                 throw new ApiError(
                     errorResponse.code!,

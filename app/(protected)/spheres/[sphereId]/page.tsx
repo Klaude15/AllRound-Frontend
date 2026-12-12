@@ -1,6 +1,13 @@
 "use client";
 
-import { FilePlusIcon, FolderPlusIcon, OrbitIcon, PlusIcon, SettingsIcon, StarIcon } from "lucide-react";
+import {
+    FilePlusIcon,
+    FolderPlusIcon,
+    OrbitIcon,
+    PlusIcon,
+    SettingsIcon,
+    StarIcon,
+} from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import useGetNodeTree from "./_hooks/useGetNodeTree";
 import SphereNodeTree from "./_components/SphereNodeTree";
@@ -25,13 +32,12 @@ import useGetSphereData from "./_hooks/useGetSphereData";
 import useAddFavoriteSphere from "@/hooks/calls/useAddFavoriteSphere";
 import useRemoveFavoriteSphere from "@/hooks/calls/useRemoveFavoriteSphere";
 
-
 export default function SpherePage() {
     const { sphereId } = useParams<{ sphereId: string }>();
 
-    const { data : sphereData } = useGetSphereData(Number(sphereId));
-    const {mutate: addFavorite} = useAddFavoriteSphere(Number(sphereId));
-    const {mutate: removeFavorite} = useRemoveFavoriteSphere(Number(sphereId));
+    const { data: sphereData } = useGetSphereData(Number(sphereId));
+    const { mutate: addFavorite } = useAddFavoriteSphere(Number(sphereId));
+    const { mutate: removeFavorite } = useRemoveFavoriteSphere(Number(sphereId));
 
     const [isFavorite, setIsFavorite] = useState(false);
     const [sphereName, setSphereName] = useState<string>("");
@@ -40,20 +46,19 @@ export default function SpherePage() {
 
     useEffect(() => {
         if (sphereData && sphereData.sphereInfo) {
-            const sphereInfo = sphereData.sphereInfo; 
+            const sphereInfo = sphereData.sphereInfo;
             setIsFavorite(sphereInfo.isUserFavorite ?? false);
             setSphereName(sphereInfo.name ?? "");
         }
     }, [sphereData, router]);
 
-    useEffect(() =>{
-        if(isFavorite){
+    useEffect(() => {
+        if (isFavorite) {
             addFavorite();
-        }else
-        {
+        } else {
             removeFavorite();
         }
-    },[isFavorite]);
+    }, [isFavorite]);
 
     const { data: nodeTreeData, isLoading, isError, error } = useGetNodeTree(Number(sphereId));
 
@@ -98,9 +103,12 @@ export default function SpherePage() {
 
     return (
         <main className="flex h-screen w-full items-center overflow-hidden">
-            <div className={cn("bg-secondary/50 border-secondary border-10 min-w-100 h-3/4 min-h-100 rounded-lg overflow-hidden flex flex-col",
-                selectedFileNode ? "w-6/11" : "w-9/11"
-            )}>
+            <div
+                className={cn(
+                    "bg-secondary/50 border-secondary border-10 min-w-100 h-3/4 min-h-100 rounded-lg overflow-hidden flex flex-col",
+                    selectedFileNode ? "w-6/11" : "w-9/11"
+                )}
+            >
                 <div className="flex justify-between px-5 py-3">
                     <h1 className="flex items-center gap-2 text-2xl font-bold">
                         <OrbitIcon className="text-primary2" />
@@ -140,7 +148,12 @@ export default function SpherePage() {
                         </DropdownMenu>
 
                         <Button variant={"outline"} onClick={() => setIsFavorite(!isFavorite)}>
-                                <StarIcon className={cn(!isFavorite && "text-gray-500",isFavorite && "text-primary fill-primary")}  />
+                            <StarIcon
+                                className={cn(
+                                    !isFavorite && "text-gray-500",
+                                    isFavorite && "text-primary fill-primary"
+                                )}
+                            />
                         </Button>
 
                         <Button variant={"outline"} disabled>

@@ -10,8 +10,7 @@ export default function useLogin() {
 
     return useMutation({
         mutationFn: async (request: LoginRequest) => {
-            return await apiRequest(() =>
-            {
+            return await apiRequest(() => {
                 return authApi.authLoginPost(
                     {
                         loginRequest: request,
@@ -20,7 +19,7 @@ export default function useLogin() {
                         credentials: "include",
                     }
                 );
-            })
+            });
         },
 
         onSuccess: (response) => {

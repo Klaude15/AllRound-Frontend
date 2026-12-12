@@ -55,5 +55,5 @@ export default function useAddNodeTree(sphereId: number) {
                 queryKey: ["spheres", sphereId, "node-tree"],
             });
         },
-    })
+    });
 }

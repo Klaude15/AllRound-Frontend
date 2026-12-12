@@ -12,7 +12,7 @@ export default function useDeleteNode(sphereId: number) {
                 return nodeApi.nodeIdDelete({
                     id: nodeId,
                 });
-            })
+            });
         },
 
         onSuccess: () => {

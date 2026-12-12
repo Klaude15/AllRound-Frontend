@@ -5,9 +5,7 @@ import useGetSpheres from "./_hooks/useGetSpheres";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useSearchParams } from "next/navigation";
 
-type SpherePageProps = {
-
-}
+type SpherePageProps = {};
 
 export default function SpheresPage() {
     const searchParams = useSearchParams();
@@ -25,7 +23,10 @@ export default function SpheresPage() {
                     data.spheres.map((sphere) => (
                         <Card key={sphere.id} className="my-5 ">
                             <CardTitle>
-                                <a href={`/spheres/${sphere.id}?name=${encodeURIComponent(sphere.name!)}`} className="hover:underline">
+                                <a
+                                    href={`/spheres/${sphere.id}?name=${encodeURIComponent(sphere.name!)}`}
+                                    className="hover:underline"
+                                >
                                     {sphere.name}
                                 </a>
                             </CardTitle>

@@ -9,9 +9,9 @@ export default function useAddFavoriteSphere(sphereId: number) {
         mutationFn: async () => {
             return await apiRequest(() => {
                 return favoriteSphereApi.favoritesPost({
-                    createFavoriteSphereRequest: {sphereId}
+                    createFavoriteSphereRequest: { sphereId },
                 });
-            })
+            });
         },
     });
 }

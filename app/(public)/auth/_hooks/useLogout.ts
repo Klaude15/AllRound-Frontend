@@ -9,14 +9,14 @@ export default function useLogout() {
 
     return useMutation({
         mutationFn: async () => {
-            return await apiRequest(()=>{
+            return await apiRequest(() => {
                 return authApi.authLogoutPost(
                     {},
                     {
                         credentials: "include",
                     }
                 );
-            })
+            });
         },
 
         onSuccess: () => {

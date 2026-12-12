@@ -86,12 +86,12 @@ export function MenuSidebar() {
 
     const onMyFavoriteSpheres = () => {
         const params = new URLSearchParams({ favorites: "true" });
-        router.push(`/spheres?${params.toString()}`)
-    }
+        router.push(`/spheres?${params.toString()}`);
+    };
 
     const onMapView = () => {
         router.push("/map");
-    }
+    };
 
     return (
         <Sidebar>
@@ -206,13 +206,21 @@ export function MenuSidebar() {
                 </SidebarGroup>
                 <SidebarGroup className="h-full justify-center items-center">
                     <Tooltip>
-                        <TooltipTrigger delay={0} render={
-                            <div className="cursor-pointer relative w-30 h-30 overflow-hidden rounded-full hover:scale-120 transition-all duration-300 border-2"
-                                onClick={onMapView}
-                            >
-                                <GlobeScene animating={true} withGlobe={true} withStarfield={false} />
-                            </div>
-                        } />
+                        <TooltipTrigger
+                            delay={0}
+                            render={
+                                <div
+                                    className="cursor-pointer relative w-30 h-30 overflow-hidden rounded-full hover:scale-120 transition-all duration-300 border-2"
+                                    onClick={onMapView}
+                                >
+                                    <GlobeScene
+                                        animating={true}
+                                        withGlobe={true}
+                                        withStarfield={false}
+                                    />
+                                </div>
+                            }
+                        />
                         <TooltipContent className="bg-accent text-white">
                             <p>To Mapview</p>
                         </TooltipContent>
