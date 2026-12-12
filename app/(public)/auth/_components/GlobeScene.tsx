@@ -194,7 +194,7 @@ export default function GlobeScene({
             disposed = true;
             cleanup.then((fn) => fn?.());
         };
-    }, [clock, withGlobe]);
+    }, [clock, withGlobe, withStarfield]);
 
     return <div ref={containerRef} className="absolute inset-0 overflow-hidden" />;
 }

@@ -6,7 +6,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import FolderDropzone, { FolderMap } from "./FolderDropzone";
-import { RefObject, useEffect, useState } from "react";
+import { useState } from "react";
 import useAddNodeTree from "../_hooks/useAddNodeTree";
 import { AddNodeRequest } from "@/api";
 import CreateAddNodeTreeFromFolders from "../_utils/CreateAddNodeTreeFromFolders";
@@ -15,41 +15,41 @@ type AddFolderDialogProps = {
     show: boolean;
     setShow: (value: boolean) => void;
     sphereId: number;
-    nodeIdRef: RefObject<number | undefined>;
+    nodeId?: number;
 };
 
 export default function AddFolderDialog({
     show,
     setShow,
     sphereId,
-    nodeIdRef,
+    nodeId,
 }: AddFolderDialogProps) {
-    const { mutate, isPending } = useAddNodeTree(sphereId);
+    const { mutate } = useAddNodeTree(sphereId);
     const [uploading, setUploading] = useState(false);
 
     const handleFoldersSelected = (folders: FolderMap) => {
-        const parentNodeId = nodeIdRef.current;
-
         const { nodes, clientInfoList } = CreateAddNodeTreeFromFolders(folders);
 
         const request: AddNodeRequest = {
             sphereId,
-            parentNodeId,
+            parentNodeId: nodeId,
             nodes,
         };
 
         setUploading(true);
-        mutate({ request, clientInfoList });
+
+        mutate(
+            { request, clientInfoList },
+            {
+                onSuccess: () => {
+                    setShow(false);
+                },
+                onSettled: () => {
+                    setUploading(false);
+                },
+            }
+        );
     };
-
-    useEffect(() => {
-        console.log(isPending);
-
-        if (isPending == false) {
-            setShow(false);
-            setUploading(false);
-        }
-    }, [isPending]);
 
     return (
         <Dialog open={show} onOpenChange={setShow}>

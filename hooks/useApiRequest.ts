@@ -33,7 +33,7 @@ export default function useApiRequest() {
                 throw new ApiError(
                     errorResponse.code!,
                     errorResponse.message!,
-                    errorResponse.timestamp?.toString()!
+                    errorResponse.timestamp!.toString()
                 );
             }
 

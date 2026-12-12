@@ -8,7 +8,7 @@ import {
     SettingsIcon,
     StarIcon,
 } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import useGetNodeTree from "./_hooks/useGetNodeTree";
 import SphereNodeTree from "./_components/SphereNodeTree";
 import ConstructNodeTree from "./_utils/ConstructNodeTree";
@@ -21,7 +21,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import AddFileDialog from "./_components/AddFileDialog";
 import AddFolderDialog from "./_components/AddFolderDialog";
 import { TreeNode } from "./_types/TreeNode";
@@ -36,54 +36,55 @@ export default function SpherePage() {
     const { sphereId } = useParams<{ sphereId: string }>();
 
     const { data: sphereData } = useGetSphereData(Number(sphereId));
-    const { mutate: addFavorite } = useAddFavoriteSphere(Number(sphereId));
-    const { mutate: removeFavorite } = useRemoveFavoriteSphere(Number(sphereId));
+    const {
+        mutate: addFavorite,
+        isPending: isAddingFavorite,
+    } = useAddFavoriteSphere(Number(sphereId));
 
-    const [isFavorite, setIsFavorite] = useState(false);
-    const [sphereName, setSphereName] = useState<string>("");
+    const {
+        mutate: removeFavorite,
+        isPending: isRemovingFavorite,
+    } = useRemoveFavoriteSphere(Number(sphereId));
 
-    const router = useRouter();
+    const isFavoritePending = isAddingFavorite || isRemovingFavorite;
 
-    useEffect(() => {
-        if (sphereData && sphereData.sphereInfo) {
-            const sphereInfo = sphereData.sphereInfo;
-            setIsFavorite(sphereInfo.isUserFavorite ?? false);
-            setSphereName(sphereInfo.name ?? "");
-        }
-    }, [sphereData, router]);
+    const sphereInfo = sphereData?.sphereInfo;
 
-    useEffect(() => {
+    const isFavorite = sphereInfo?.isUserFavorite ?? false;
+    const sphereName = sphereInfo?.name ?? "";
+
+    const handleFavoriteToggle = () => {
         if (isFavorite) {
-            addFavorite();
-        } else {
             removeFavorite();
+        } else {
+            addFavorite();
         }
-    }, [isFavorite]);
+    };
 
-    const { data: nodeTreeData, isLoading, isError, error } = useGetNodeTree(Number(sphereId));
+    const { data: nodeTreeData, isLoading, isError } = useGetNodeTree(Number(sphereId));
 
     const [showAddFileDialog, setShowAddFileDialog] = useState(false);
     const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
-    const nodeIdRef = useRef<number | undefined>(undefined);
+    const [nodeId, setNodeId] = useState<number | undefined>(undefined);
 
     const [selectedFileNode, setSelectedFileNode] = useState<TreeNode | null>(null);
 
     const [showDeleteNodeDialog, setShowDeleteNodeDialog] = useState(false);
-    const isFolderRef = useRef<boolean | undefined>(undefined);
+    const [isFolder, setIsFolder] = useState<boolean | undefined>(undefined);
 
     const showAddFileDialogForNode = (nodeId: number | undefined = undefined) => {
-        nodeIdRef.current = nodeId;
+        setNodeId(nodeId);
         setShowAddFileDialog(true);
     };
 
     const showAddFolderDialogForNode = (nodeId: number | undefined = undefined) => {
-        nodeIdRef.current = nodeId;
+        setNodeId(nodeId);
         setShowAddFolderDialog(true);
     };
 
     const showDeleteNodeDialogForNode = (nodeId: number, isFolder: boolean) => {
-        nodeIdRef.current = nodeId;
-        isFolderRef.current = isFolder;
+        setNodeId(nodeId);
+        setIsFolder(isFolder);
         setShowDeleteNodeDialog(true);
     };
 
@@ -147,7 +148,7 @@ export default function SpherePage() {
                             </DropdownMenuContent>
                         </DropdownMenu>
 
-                        <Button variant={"outline"} onClick={() => setIsFavorite(!isFavorite)}>
+                        <Button variant="outline" onClick={handleFavoriteToggle} disabled={isFavoritePending}>
                             <StarIcon
                                 className={cn(
                                     !isFavorite && "text-gray-500",
@@ -183,7 +184,7 @@ export default function SpherePage() {
                     onDelete={() =>
                         showDeleteNodeDialogForNode(
                             selectedFileNode.id!,
-                            selectedFileNode.type === "FILE" ? false : true
+                            selectedFileNode.type !== "FILE"
                         )
                     }
                 />
@@ -192,20 +193,20 @@ export default function SpherePage() {
                 show={showAddFileDialog}
                 setShow={setShowAddFileDialog}
                 sphereId={Number(sphereId)}
-                nodeIdRef={nodeIdRef}
+                nodeId={nodeId}
             />
             <AddFolderDialog
                 show={showAddFolderDialog}
                 setShow={setShowAddFolderDialog}
                 sphereId={Number(sphereId)}
-                nodeIdRef={nodeIdRef}
+                nodeId={nodeId}
             />
             <DeleteNodeDialog
                 show={showDeleteNodeDialog}
                 setShow={setShowDeleteNodeDialog}
                 sphereId={Number(sphereId)}
-                nodeIdRef={nodeIdRef}
-                isFolderRef={isFolderRef}
+                nodeId={nodeId}
+                isFolder={isFolder}
 
                 onDeleteSuccess={(deletedNodeId) => {
                     if (selectedFileNode && selectedFileNode.id === deletedNodeId) {
