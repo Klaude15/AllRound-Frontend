@@ -18,12 +18,7 @@ type AddFolderDialogProps = {
     nodeId?: number;
 };
 
-export default function AddFolderDialog({
-    show,
-    setShow,
-    sphereId,
-    nodeId,
-}: AddFolderDialogProps) {
+export default function AddFolderDialog({ show, setShow, sphereId, nodeId }: AddFolderDialogProps) {
     const { mutate } = useAddNodeTree(sphereId);
     const [uploading, setUploading] = useState(false);
 
