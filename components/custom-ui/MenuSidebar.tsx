@@ -14,8 +14,6 @@ import {
     ChevronDown,
     ChevronUp,
     EyeDashed,
-    Globe2Icon,
-    GlobeIcon,
     HomeIcon,
     LockKeyhole,
     LogOut,
@@ -32,6 +30,7 @@ import useLogout from "@/app/(public)/auth/_hooks/useLogout";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import GlobeScene from "@/app/(public)/auth/_components/GlobeScene";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import useGetUserData from "@/hooks/calls/useGetUserData";
 
 type MenuButtonProps = {
     label: string;
@@ -68,6 +67,8 @@ export function MenuSidebar() {
     const [openSpheres, setIsOpenSpheres] = useState(true);
     const [openAccount, setIsOpenAccount] = useState(true);
 
+    const { data } = useGetUserData();
+
     const router = useRouter();
 
     const onLogout = () => {
@@ -95,17 +96,17 @@ export function MenuSidebar() {
     return (
         <Sidebar>
             <SidebarHeader className="flex flex-row items-center">
-                <Button className="py-5 w-full" variant={"ghost"}>
+                <Button className="py-5 w-full cursor-pointer" variant={"ghost"}>
                     <Avatar>
-                        <AvatarFallback>AB</AvatarFallback>
+                        <AvatarFallback>{data?.userInfo?.username?.at(0)}</AvatarFallback>
                     </Avatar>
-                    <Label>UsrName</Label>
+                    <Label className="cursor-pointer">{data?.userInfo?.username}</Label>
                 </Button>
             </SidebarHeader>
             <SidebarContent>
                 <Separator />
                 <SidebarGroup className="items-center">
-                    <Button className="w-max" onClick={onHome}>
+                    <Button className="w-max cursor-pointer" onClick={onHome}>
                         <HomeIcon />
                     </Button>
                 </SidebarGroup>
@@ -220,7 +221,7 @@ export function MenuSidebar() {
             </SidebarContent>
             <SidebarFooter>
                 <Button
-                    className="group/logout w-16 hover:w-full transition-[width] duration-300 overflow-hidden"
+                    className="group/logout w-16 cursor-pointer hover:w-full transition-[width] duration-300 overflow-hidden"
                     onClick={onLogout}
                 >
                     <LogOut className="ml-3" />
@@ -231,6 +232,7 @@ export function MenuSidebar() {
                             w-auto
                             opacity-0
                             overflow-hidden
+                            cursor-pointer
                             transition-all duration-300
                             group-hover/logout:opacity-100
                         "
