@@ -10,7 +10,7 @@ export default function useGetUserData() {
         queryFn: async () => {
             return await apiRequest(() => {
                 return userApi.userMeGet();
-            })
+            });
         },
     });
 }

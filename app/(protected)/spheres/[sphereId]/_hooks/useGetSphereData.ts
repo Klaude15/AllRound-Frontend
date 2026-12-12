@@ -8,11 +8,11 @@ export default function useGetSphereData(sphereId: number) {
     return useQuery({
         queryKey: ["spheres", sphereId, "data"],
         queryFn: async () => {
-            return await apiRequest(()=>{
+            return await apiRequest(() => {
                 return sphereApi.sphereSphereIdGet({
                     sphereId,
                 });
-            })
+            });
         },
         enabled: !!sphereId,
     });

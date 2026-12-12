@@ -63,13 +63,7 @@ function NodeItem({ node, dialogProps }: { node: TreeNode; dialogProps: DialogSh
                     setSelectedFileNode(node);
                 }}
             >
-                <File
-                    className={cn(
-                        "mr-1",
-                        `text-primary`,
-                        `group-hover:text-primary2`
-                    )}
-                />
+                <File className={cn("mr-1", `text-primary`, `group-hover:text-primary2`)} />
                 {node.name}
             </div>
         );
@@ -92,11 +86,7 @@ function NodeItem({ node, dialogProps }: { node: TreeNode; dialogProps: DialogSh
                         />
                     ) : (
                         <FolderClosed
-                            className={cn(
-                                "mr-1",
-                                "text-primary",
-                                `group-hover/second:text`
-                            )}
+                            className={cn("mr-1", "text-primary", `group-hover/second:text`)}
                         />
                     )}
 

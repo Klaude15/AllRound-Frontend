@@ -8,11 +8,11 @@ export default function useGetNodeTree(sphereId: number) {
     return useQuery({
         queryKey: ["spheres", sphereId, "node-tree"],
         queryFn: async () => {
-            return await apiRequest(()=>{
+            return await apiRequest(() => {
                 return sphereApi.sphereSphereIdNodeTreeGet({
                     sphereId,
                 });
-            })
+            });
         },
         enabled: !!sphereId,
     });

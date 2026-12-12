@@ -6,10 +6,10 @@ export default function useGetSpheres(favorites?: boolean) {
     const apiRequest = useApiRequest();
 
     return useQuery({
-        queryKey: ["spheres",favorites],
+        queryKey: ["spheres", favorites],
         queryFn: async () => {
             return await apiRequest(() => {
-                return sphereApi.sphereGet({favorites});
+                return sphereApi.sphereGet({ favorites });
             });
         },
     });

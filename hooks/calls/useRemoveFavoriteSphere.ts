@@ -9,9 +9,9 @@ export default function useRemoveFavoriteSphere(sphereId: number) {
         mutationFn: async () => {
             return await apiRequest(() => {
                 return favoriteSphereApi.favoritesDelete({
-                    removeFavoriteSphereRequest:{sphereId}
+                    removeFavoriteSphereRequest: { sphereId },
                 });
-            })
+            });
         },
     });
 }

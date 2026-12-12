@@ -7,11 +7,11 @@ export default function useDownloadFile() {
 
     return useMutation({
         mutationFn: async (fileId: number) => {
-            return await apiRequest(()=>{
+            return await apiRequest(() => {
                 return nodeApi.nodeIdDownloadUrlGet({
                     id: fileId,
                 });
-            })
+            });
         },
     });
 }

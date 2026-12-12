@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 
 export default function useSignup() {
     const apiRequest = useApiRequest();
-    
+
     return useMutation({
         mutationFn: async (request: SignupRequest) => {
             return await apiRequest(() => {

@@ -147,6 +147,6 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    cursor:pointer ;
+    cursor: pointer;
     background: var(--primary2);
 }

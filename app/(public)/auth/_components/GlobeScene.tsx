@@ -9,7 +9,11 @@ interface GlobeSceneProps {
     withStarfield?: boolean;
 }
 
-export default function GlobeScene({ animating, withGlobe = true, withStarfield = true }: GlobeSceneProps) {
+export default function GlobeScene({
+    animating,
+    withGlobe = true,
+    withStarfield = true,
+}: GlobeSceneProps) {
     const animateRef = useRef(animating);
     const containerRef = useRef<HTMLDivElement>(null);
     const clock = useRef<THREE.Timer>(new THREE.Timer());
@@ -52,7 +56,7 @@ export default function GlobeScene({ animating, withGlobe = true, withStarfield 
             const starfieldGroup = new THREE.Group();
             scene.add(starfieldGroup);
 
-            if(withStarfield){
+            if (withStarfield) {
                 const stars = getStarfield({
                     numStars: 1000,
                 });
@@ -192,8 +196,5 @@ export default function GlobeScene({ animating, withGlobe = true, withStarfield 
         };
     }, [clock, withGlobe]);
 
-    return<div
-        ref={containerRef}
-        className="absolute inset-0 overflow-hidden"
-    />;
+    return <div ref={containerRef} className="absolute inset-0 overflow-hidden" />;
 }

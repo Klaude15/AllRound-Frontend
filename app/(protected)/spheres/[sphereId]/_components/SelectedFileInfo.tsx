@@ -56,11 +56,13 @@ export default function SelectedFileInfo({ node, onClose, onDelete }: SelectedFi
             <div className="flex w-5/6 min-w-0 items-center mt-15 justify-center">
                 <FileIcon className=" size-10 mr-2 shrink-0" />
                 <Tooltip>
-                    <TooltipTrigger render={
-                        <p className="flex-1 min-w-0 max-w-full text-xl truncate">
-                            {node.name}
-                        </p>
-                    }/>
+                    <TooltipTrigger
+                        render={
+                            <p className="flex-1 min-w-0 max-w-full text-xl truncate">
+                                {node.name}
+                            </p>
+                        }
+                    />
                     <TooltipContent>
                         <p>{node.name}</p>
                     </TooltipContent>

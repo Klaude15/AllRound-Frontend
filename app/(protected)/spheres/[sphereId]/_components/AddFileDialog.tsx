@@ -35,15 +35,12 @@ export default function AddFileDialog({ show, setShow, sphereId, nodeIdRef }: Ad
         mutate({ request, clientInfoList });
     };
 
-    useEffect(()=>{
-    
-        if(status == "success")
-        {
+    useEffect(() => {
+        if (status == "success") {
             setShow(false);
             resetMutationState();
         }
-
-    },[status])
+    }, [status]);
 
     return (
         <Dialog open={show} onOpenChange={setShow}>
@@ -54,14 +51,8 @@ export default function AddFileDialog({ show, setShow, sphereId, nodeIdRef }: Ad
                         Use this dropzone to add one or more file to your sphere
                     </DialogDescription>
                 </DialogHeader>
-                { status == "idle" &&
-                    <FileDropzone onFilesSelected={handleFilesSelected} />
-                }
-                { status != "idle" &&
-                    <p>
-                        Uploading...
-                    </p>
-                }
+                {status == "idle" && <FileDropzone onFilesSelected={handleFilesSelected} />}
+                {status != "idle" && <p>Uploading...</p>}
             </DialogContent>
         </Dialog>
     );

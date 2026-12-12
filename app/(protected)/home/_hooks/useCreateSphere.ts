@@ -1,4 +1,4 @@
-import { CreateSphereRequest} from "@/api";
+import { CreateSphereRequest } from "@/api";
 import useApiRequest from "@/hooks/useApiRequest";
 import { sphereApi } from "@/reactquery/apiClients";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,11 +9,11 @@ export default function useCreateSphere() {
 
     return useMutation({
         mutationFn: async (request: CreateSphereRequest) => {
-            return await apiRequest(()=>{
+            return await apiRequest(() => {
                 return sphereApi.spherePost({
                     createSphereRequest: request,
                 });
-            })
+            });
         },
 
         onSuccess: () => {

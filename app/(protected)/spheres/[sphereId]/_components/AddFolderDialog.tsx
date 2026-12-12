@@ -8,7 +8,7 @@ import {
 import FolderDropzone, { FolderMap } from "./FolderDropzone";
 import { RefObject, useEffect, useState } from "react";
 import useAddNodeTree from "../_hooks/useAddNodeTree";
-import { AddNodeRequest} from "@/api";
+import { AddNodeRequest } from "@/api";
 import CreateAddNodeTreeFromFolders from "../_utils/CreateAddNodeTreeFromFolders";
 
 type AddFolderDialogProps = {
@@ -38,21 +38,18 @@ export default function AddFolderDialog({
             nodes,
         };
 
-
         setUploading(true);
         mutate({ request, clientInfoList });
     };
 
-    useEffect(()=>{
-        console.log(isPending)
-    
-        if(isPending == false)
-        {
+    useEffect(() => {
+        console.log(isPending);
+
+        if (isPending == false) {
             setShow(false);
             setUploading(false);
         }
-
-    },[isPending])
+    }, [isPending]);
 
     return (
         <Dialog open={show} onOpenChange={setShow}>
@@ -64,12 +61,8 @@ export default function AddFolderDialog({
                         will be added ONLY if dragged , not browsed.
                     </DialogDescription>
                 </DialogHeader>
-                { !uploading && show &&
-                    <FolderDropzone onFoldersSelected={handleFoldersSelected} />
-                }
-                { uploading &&
-                    <p>Uploading...</p>
-                }
+                {!uploading && show && <FolderDropzone onFoldersSelected={handleFoldersSelected} />}
+                {uploading && <p>Uploading...</p>}
             </DialogContent>
         </Dialog>
     );
