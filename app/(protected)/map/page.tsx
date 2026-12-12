@@ -1,5 +1,3 @@
-import WorldMap from "@/app/(protected)/map/_components/WorldMap";
-import { WrenchIcon } from "lucide-react";
 import MapLoader from "./_components/MapLoader";
 
 export default function MapPage() {

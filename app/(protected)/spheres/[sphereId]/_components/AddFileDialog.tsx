@@ -6,7 +6,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import FileDropzone from "./FileDropzone";
-import { RefObject, useEffect } from "react";
+import { useEffect } from "react";
 import useAddNodeTree from "../_hooks/useAddNodeTree";
 import { AddNodeRequest } from "@/api";
 import CreateAddNodeTreeFromFiles from "../_utils/CreateAddNodeTreeFromFiles";
@@ -15,14 +15,14 @@ type AddFileDialogProps = {
     show: boolean;
     setShow: (value: boolean) => void;
     sphereId: number;
-    nodeIdRef: RefObject<number | undefined>;
+    nodeId?: number;
 };
 
-export default function AddFileDialog({ show, setShow, sphereId, nodeIdRef }: AddFileDialogProps) {
+export default function AddFileDialog({ show, setShow, sphereId, nodeId }: AddFileDialogProps) {
     const { mutate, status, reset: resetMutationState } = useAddNodeTree(sphereId);
 
     const handleFilesSelected = (files: File[]) => {
-        const parentNodeId = nodeIdRef.current;
+        const parentNodeId = nodeId;
 
         const { nodes, clientInfoList } = CreateAddNodeTreeFromFiles(files);
 
@@ -40,7 +40,7 @@ export default function AddFileDialog({ show, setShow, sphereId, nodeIdRef }: Ad
             setShow(false);
             resetMutationState();
         }
-    }, [status]);
+    }, [status, setShow, resetMutationState]);
 
     return (
         <Dialog open={show} onOpenChange={setShow}>
