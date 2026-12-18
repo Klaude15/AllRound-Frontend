@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AdvancedMarker, APIProvider, Map, Pin } from "@vis.gl/react-google-maps";
+import { AdvancedMarker, APIProvider, Map, MapEvent, Pin } from "@vis.gl/react-google-maps";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { request } from "http";
 import { toast } from "sonner";
+import { ViewportBounds } from "../_types/ViewportBounds";
+import useGetSphereLocations from "../_hooks/useGetSphereLocations";
+import { useRouter } from "next/navigation";
 
 type MapPoint = {
     lat: number;
@@ -27,19 +29,38 @@ export default function WorldMap({ point }: WorldMap3DProps) {
     const [center, setCenter] = useState<MapPoint>(point ?? DEFAULT_POINT);
 
     const [askingLocation, setAskingLocation] = useState(false);
-    const [locationStatus, setLocationStatus] = useState<
-        "idle" | "loading" | "error"
-    >("idle");
+    const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "error">("idle");
 
     const [rememberChoice, setRememberChoice] = useState(false);
 
+    const [bounds, setBounds] = useState<ViewportBounds | null>(null);
+
+    const { data } = useGetSphereLocations(bounds);     
+    const router = useRouter();
+
+    const handleMapIdle = (event: MapEvent) => {
+        const bounds = event.map.getBounds();
+
+        if (!bounds) return;
+
+        const northEast = bounds.getNorthEast();
+        const southWest = bounds.getSouthWest();
+
+        setBounds({
+            north: northEast.lat(),
+            east: northEast.lng(),
+            south: southWest.lat(),
+            west: southWest.lng(),
+        });
+    };
+
     const requestLocation = useCallback(() => {
         if (!navigator.geolocation) {
-          toast.error("Cannot access location, using default point",{
-            position:"top-center"
-          })
-          
-          return;
+            toast.error("Cannot access location, using default point", {
+                position: "top-center",
+            });
+
+            return;
         }
 
         setLocationStatus("loading");
@@ -57,9 +78,9 @@ export default function WorldMap({ point }: WorldMap3DProps) {
             },
             () => {
                 setLocationStatus("error");
-                toast.error("Cannot access location, using default point",{
-                  position:"top-center"
-                })
+                toast.error("Cannot access location, using default point", {
+                    position: "top-center",
+                });
             },
             {
                 enableHighAccuracy: false,
@@ -112,10 +133,23 @@ export default function WorldMap({ point }: WorldMap3DProps) {
                     rotateControl={false}
                     fullscreenControl={true}
                     className="w-full h-full"
+                    onIdle={handleMapIdle}
                 >
-                    <AdvancedMarker position={center}>
-                        <Pin background="#973C00" glyphColor="#ffffff" />
-                    </AdvancedMarker>
+                    {data?.locations?.map((sphere) => (
+                        <AdvancedMarker 
+                            key={sphere.id}
+                            position={{
+                                lat: sphere.lat,
+                                lng: sphere.lng
+                            }}
+                            title={sphere.name}
+                            onClick={() => {
+                                router.push("/spheres/"+sphere.id+"?name="+sphere.name)
+                            }}
+                        >
+                            <Pin background="#973C00" borderColor="#702D00" glyphColor="#ffffff" />
+                        </AdvancedMarker>
+                ))}
                 </Map>
 
                 {!point && askingLocation && (
@@ -134,7 +168,7 @@ export default function WorldMap({ point }: WorldMap3DProps) {
                                 onClick={handleApproveLocationRequest}
                                 className="mt-3 rounded-md bg-primary px-4 py-2"
                             >
-                              Use my location
+                                Use my location
                             </Button>
 
                             <Button
@@ -147,10 +181,12 @@ export default function WorldMap({ point }: WorldMap3DProps) {
                             </Button>
                         </div>
                         <div className="flex flex-row items-center gap-2 mt-2">
-                        <Checkbox checked={rememberChoice}
-                            onCheckedChange={(checked) => setRememberChoice(checked)}/>
-                        <p className="text-sm">Remember my decision for the future</p> 
-                          </div>
+                            <Checkbox
+                                checked={rememberChoice}
+                                onCheckedChange={(checked) => setRememberChoice(checked)}
+                            />
+                            <p className="text-sm">Remember my decision for the future</p>
+                        </div>
                     </div>
                 )}
             </div>

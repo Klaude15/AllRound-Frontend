@@ -16,7 +16,7 @@ export default function useAddFavoriteSphere(sphereId: number) {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: ["spheres",sphereId,"data"],
+                queryKey: ["spheres", sphereId, "data"],
             });
         },
     });

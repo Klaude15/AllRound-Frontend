@@ -5,24 +5,34 @@ import { CreateFromFolderDialog } from "./CreateFromFolderDialog";
 import { useRouter } from "next/navigation";
 import useCreateSphere from "../_hooks/useCreateSphere";
 import { CreateSphereRequest } from "@/api";
-import { useEffect } from "react";
 import { toast } from "sonner";
+import { Location } from "../_types/Location";
 
 export default function CreateSphere() {
     const router = useRouter();
-    const { mutate: createSphereFn, status: createStatus, error } = useCreateSphere();
+    const { mutate: createSphereFn, error } = useCreateSphere();
 
-    const handleCreateEmptySphere = (name: string) => {
+    const handleCreateEmptySphere = (name: string, location?: Location) => {
         const request: CreateSphereRequest = {
             name: name,
+            location: location
+                ? {
+                      //TODO cleanup
+                      longitude: location.lng,
+                      latitude: location.lat,
+                  }
+                : undefined,
         };
-        createSphereFn(request);
-    };
 
-    useEffect(() => {
-        if (createStatus == "success") router.push("/spheres/10");
-        else if (createStatus == "error") toast.error(error.message);
-    }, [createStatus, error, router]);
+        createSphereFn(request, {
+            onSuccess: (result) => {
+                router.push("/spheres/" + result.sphereId!);
+            },
+            onError: () => {
+                toast.error(error?.message);
+            },
+        });
+    };
 
     return (
         <div className="flex flex-col h-full items-center">
